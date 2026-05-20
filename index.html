@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chapter 17: Evolution Comprehensive Practice Quiz</title>
+    <style>
+        :root {
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --correct-color: #2ecc71;
+            --incorrect-color: #e74c3c;
+            --border-radius: 8px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: var(--primary-color);
+            color: white;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 { margin: 0; font-size: 2rem; }
+        p.subtitle { margin: 10px 0 0 0; opacity: 0.9; }
+
+        .quiz-info {
+            background: #eef2f7;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 30px;
+            font-weight: 500;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            border-left: 5px solid var(--accent-color);
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .option-item {
+            margin-bottom: 10px;
+        }
+
+        .option-label {
+            display: block;
+            padding: 12px 15px;
+            background: #f8f9fa;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-label:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+        }
+
+        .option-item input[type="radio"] {
+            margin-right: 10px;
+        }
+
+        /* Feedback styles */
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 6px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .feedback.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .option-item.selected-correct .option-label {
+            background-color: #d4edda;
+            border-color: var(--correct-color);
+            color: #155724;
+            font-weight: 600;
+        }
+
+        .option-item.selected-incorrect .option-label {
+            background-color: #f8d7da;
+            border-color: var(--incorrect-color);
+            color: #721c24;
+        }
+
+        .hint-btn {
+            background: none;
+            border: none;
+            color: var(--accent-color);
+            cursor: pointer;
+            text-decoration: underline;
+            padding: 0;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            display: block;
+        }
+
+        .hint-text {
+            display: none;
+            font-style: italic;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-top: 5px;
+            background: #fdfefe;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px dashed #bdc3c7;
+        }
+
+        #submit-btn {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 30px;
+            margin-bottom: 50px;
+            transition: background 0.2s;
+        }
+
+        #submit-btn:hover {
+            background: #1a252f;
+        }
+
+        #results-card {
+            display: none;
+            background: #fff;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .score-display {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Chapter 17: Evolution</h1>
+        <p class="subtitle">Comprehensive Concept Practice Quiz (50 Questions)</p>
+    </header>
+
+    <div class="quiz-info">
+        <span>Source material: Chapter 17 Note Sheets</span>
+        <span id="progress-track">Total Questions: 50</span>
+    </div>
+
+    <form id="quiz-form">
+        <div id="questions-container"></div>
+        <button type="button" id="submit-btn" onclick="gradeQuiz()">Submit Quiz & View Results</button>
+    </form>
+
+    <div id="results-card">
+        <h2>Quiz Complete!</h2>
+        <div class="score-display" id="score-text">0 / 50</div>
+        <p id="percentage-text" style="font-size: 1.3rem; font-weight: 500;"></p>
+        <p id="feedback-summary"></p>
+        <button type="button" id="submit-btn" onclick="window.scrollTo({top: 0, behavior: 'smooth'});">Review Answers Below</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+    {
+      "question": "According to the notes, what is the best biological definition of a 'gene pool'?",
+      "options": [
+        {"text": "The total collection of all alleles present within a specific population.", "isCorrect": true, "rationale": "A gene pool refers specifically to the shared group of alleles within an interbreeding population, which serves as the reservoir for genetic variation."},
+        {"text": "The complete set of physical traits and adaptations exhibited by an organism.", "isCorrect": false, "rationale": "Physical traits represent the phenotype, whereas a gene pool describes the collective genotypes at a population level."},
+        {"text": "The geographic region where a species successfully survives and reproduces.", "isCorrect": false, "rationale": "Geographic regions describe a species' range or habitat, not its underlying genetic composition."},
+        {"text": "The random mutations that accumulate over generations within an individual.", "isCorrect": false, "rationale": "Mutations are changes in DNA sequence, while the gene pool refers to the broader distribution of all existing alleles across the whole population."}
+      ],
+      "hint": "Look closely at the handwritten definition added right next to the title 'A Voyage of Discovery' on the first page."
+    },
+    {
+      "question": "Charles Darwin noted that species vary in three distinct patterns. Which of the following is an example of species varying *globally*?",
+      "options": [
+        {"text": "Flightless birds like rheas in South America, emus in Australia, and ostriches in Africa occupying similar grasslands.", "isCorrect": true, "rationale": "Global variation involves ecologically similar organisms living in entirely different, isolated parts of the world."},
+        {"text": "The variations in shell shapes and neck lengths among tortoises across different Galapagos Islands.", "isCorrect": false, "rationale": "Tortoises varying from island to island within the same archipelago is an example of local variation, not global."},
+        {"text": "The differences in beak sizes and shapes among the diverse species of Galapagos finches.", "isCorrect": false, "rationale": "Finches adapting to distinct local food sources on nearby islands represents local variation."},
+        {"text": "The structural comparison between an extinct glyptodont fossil and a modern armadillo.", "isCorrect": false, "rationale": "Comparing a fossil to a living descendant demonstrates how species vary over time, rather than across modern global ecosystems."}
+      ],
+      "hint": "Think about large, flightless birds that look alike but live on entirely different continents."
+    },
+    {
+      "question": "How did the geologists Hutton and Lyell influence Darwin's development of evolutionary theory?",
+      "options": [
+        {"text": "They argued that the Earth is extremely old and changed gradually over vast amounts of time through ongoing geological processes.", "isCorrect": true, "rationale": "Hutton and Lyell established that geological change takes deep time, which led Darwin to reason that biological change could also happen slowly over immense periods."},
+        {"text": "They provided the mathematical models detailing how human populations face exponential growth and resource limits.", "isCorrect": false, "rationale": "Thomas Malthus was the economist responsible for the ideas on population limits and exponential growth."},
+        {"text": "They proposed the first mechanistic model detailing the inheritance of acquired physical characteristics.", "isCorrect": false, "rationale": "Jean-Baptiste Lamarck was the naturalist who proposed the mechanism of use and disuse."},
+        {"text": "They demonstrated that natural variation could be entirely manipulated through human-controlled artificial selection.", "isCorrect": false, "rationale": "Artificial selection was studied through plant and animal breeding, not through Hutton and Lyell's geological work."}
+      ],
+      "hint": "Consider why understanding that the Earth is significantly older than 6,000 years was a necessary 'ingredient' for evolution."
+    },
+    {
+      "question": "Which of the following describes the flawed evolutionary mechanism proposed by Jean-Baptiste Lamarck?",
+      "options": [
+        {"text": "Organisms can alter their bodies during their lifetimes through use or disuse, and then pass those acquired changes directly to their offspring.", "isCorrect": true, "rationale": "Lamarck incorrectly believed that physical traits modified during an individual's life could be biologically inherited by the next generation."},
+        {"text": "Environmental pressures randomly select for pre-existing heritable traits within a diverse population.", "isCorrect": false, "rationale": "This describes natural selection, which relies on pre-existing genetic variation rather than acquiring new traits out of need."},
+        {"text": "Humans selectively breed organisms to emphasize certain desired variations, transforming wild species over time.", "isCorrect": false, "rationale": "This describes artificial selection, which is guided by human choice rather than Lamarck's concept of individual striving."},
+        {"text": "Populations inevitably face overcrowding, leading to a struggle for survival where only the most fit reproduce.", "isCorrect": false, "rationale": "This represents Malthus's principles applied to natural selection, not Lamarck's mechanism."}
+      ],
+      "hint": "Lamarck focused on changes happening *within an organism's single lifetime* based on how much they used a body part."
+    },
+    {
+      "question": "What are the three essential conditions listed in your notes that are required for natural selection to occur?",
+      "options": [
+        {"text": "Struggle for existence, heritable variation in a population, and variable fitness leading to survival of the fittest.", "isCorrect": true, "rationale": "Natural selection requires competition for resources, traits that can be inherited, and differences in how well individuals survive and reproduce."},
+        {"text": "Random mutations, artificial selection, and a static environment over millions of years.", "isCorrect": false, "rationale": "Artificial selection is driven by humans, and evolution requires changing environments or selective pressures rather than a completely static one."},
+        {"text": "Universal genetic code, continental drift, and the presence of transitional fossils.", "isCorrect": false, "rationale": "These items serve as excellent *evidence* supporting evolution, but they are not the three active conditions that trigger natural selection."},
+        {"text": "Exponential population growth, geographic isolation, and the complete absence of predators.", "isCorrect": false, "rationale": "While population pressure matters, natural selection can occur with or without geographic isolation, and predators often act as a key selective force."}
+      ],
+      "hint": "Review the numbered headers under Section 17.2/17.3 on the sheet titled 'EVOLUTION BY NATURAL SELECTION'."
+    },
+    {
+      "question": "According to the section highlighting common misconceptions, which statement accurately describes natural selection and evolution?",
+      "options": [
+        {"text": "Natural selection operates without specific goals and does not aim to produce 'perfect' or 'better' organisms.", "isCorrect": true, "rationale": "Evolution is not goal-oriented; an adaptation that is highly beneficial today might become useless or detrimental if the environment changes tomorrow."},
+        {"text": "Organisms can consciously predict future environmental changes to guide their own mutations.", "isCorrect": false, "rationale": "Organisms cannot predict the future, and mutations occur entirely at random without regard for what the organism needs."},
+        {"text": "Evolutionary changes are entirely random, meaning fitness plays no actual role in who survives.", "isCorrect": false, "rationale": "While mutations are random, natural selection itself is not random; individuals with traits best suited to their environment are systematically more likely to survive."},
+        {"text": "Natural selection actively drives mutations to appear whenever environmental conditions become unfavorable.", "isCorrect": false, "rationale": "Nature cannot cause or predict mutations; helpful variations must already exist or randomly appear by chance."}
+      ],
+      "hint": "Check the specific points under 'A MISCONCEPTION ABOUT NATURAL SELECTION AND EVOLUTION' on the third sheet."
+    },
+    {
+      "question": "Two distantly related species (like rabbits and Patagonian hares) live in similar grassland niches on different continents and develop similar body shapes. This biogeographical pattern is known as:",
+      "options": [
+        {"text": "Convergent Evolution", "isCorrect": true, "rationale": "Convergent evolution occurs when distantly related species independently evolve similar adaptations because they face similar environmental pressures in corresponding ecological niches."},
+        {"text": "Divergent Evolution", "isCorrect": false, "rationale": "Divergent evolution happens when closely related species differentiate over time due to encountering different niches and pressures."},
+        {"text": "Artificial Selection", "isCorrect": false, "rationale": "Artificial selection requires human breeding decisions, whereas this pattern is driven naturally by geography and matching environments."},
+        {"text": "Lamarckian Inheritance", "isCorrect": false, "rationale": "This is a real macroevolutionary pattern, not Lamarck's disproven hypothesis about individual acquired traits."}
+      ],
+      "hint": "Look at the 'Patterns of Biogeography' section on Sheet 17.4. Think about whether these species are coming together ('converging') in appearance due to their environment."
+    },
+    {
+      "question": "What defines 'homologous structures' when comparing anatomical features across different species?",
+      "options": [
+        {"text": "Structures that share a common evolutionary origin and skeletal blueprint, even if they now serve completely different adult functions.", "isCorrect": true, "rationale": "Homologous structures (like the matching limb bones of whales, bats, and humans) reveal shared ancestry because they stem from the same embryonic and evolutionary foundation."},
+        {"text": "Structures that look similar and perform the same function, but lack a common evolutionary ancestor.", "isCorrect": false, "rationale": "This defines analogous structures, such as the wings of a bird versus the wings of an insect."},
+        {"text": "Structures that are inherited from ancestors but have lost all or most of their original function over time.", "isCorrect": false, "rationale": "This defines vestigial structures, which are historical remnants rather than active structures with modified functions."},
+        {"text": "Structures that are artificially modified through selective breeding techniques over short periods.", "isCorrect": false, "rationale": "Homologous structures are analyzed across natural species lineages over deep geological time, not generated through artificial breeding."}
+      ],
+      "hint": "Think about the example of vertebrate limbs or Galapagos finch beaks sharing an underlying ancestral form but serving different purposes."
+    },
+    {
+      "question": "Structures like human 'goosebumps,' wisdom teeth, or the hind-limb bones of modern whales are classic examples of:",
+      "options": [
+        {"text": "Vestigial Structures", "isCorrect": true, "rationale": "Vestigial structures are inherited remnants from common ancestors that are no longer essential for survival or used for their original historical purpose."},
+        {"text": "Analogous Structures", "isCorrect": false, "rationale": "Analogous structures are fully functional parts that evolved independently in unrelated lineages, whereas these are evolutionary leftovers."},
+        {"text": "Embryological Divergences", "isCorrect": false, "rationale": "While embryonic development provides evidence, these specific anatomical remnants observed in adults are classified as vestigial."},
+        {"text": "Artificial Adaptations", "isCorrect": false, "rationale": "These features occur naturally due to evolutionary history and genetic carryover, not human-guided selection."}
+      ],
+      "hint": "Look under the 'Unintelligent Design' heading on the final sheet for anatomical structures that are no longer necessary for survival."
+    },
+    {
+      "question": "What powerful molecular evidence is mentioned in your notes as proof that *all* organisms on Earth share a common ancestor?",
+      "options": [
+        {"text": "The presence of a Universal Genetic Code shared across virtually all living things.", "isCorrect": true, "rationale": "The fact that nearly all organisms use the exact same genetic language (DNA/RNA triplets) to code for amino acids points directly to a single shared origin."},
+        {"text": "The discovery that all organisms have identical physical phenotypes.", "isCorrect": false, "rationale": "Phenotypes are visibly incredibly diverse across the kingdoms of life, rather than being identical."},
+        {"text": "The absence of non-functional genes or pseudogenes in complex animals.", "isCorrect": false, "rationale": "The notes explicitly point out that humans *do* possess broken, turned-off 'pseudogenes' (like yolk protein genes), which serves as evidence of ancestral heritage."},
+        {"text": "The spontaneous generation of new, complex proteins without pre-existing DNA instructions.", "isCorrect": false, "rationale": "Protein synthesis always relies on an inherited code; it does not materialize spontaneously outside of established biological templates."}
+      ],
+      "hint": "Review section '4. Molecular: DNA and Proteins' on the last page. What foundational rule applies globally to genetics?"
+    },
+    {
+      "question": "What notation is handwritten next to 'Evolution' on your first sheet regarding the scope of biological change?",
+      "options": [
+        {"text": "Change over time specifically in a population's gene pool.", "isCorrect": true, "rationale": "Individual organisms do not evolve over time; biological evolution is tracked as change in allele frequencies across an entire population."},
+        {"text": "Spontaneous changes that alter a single individual's genetic layout overnight.", "isCorrect": false, "rationale": "Individual mutation is not population-level evolution; evolution encompasses broader generational changes."},
+        {"text": "The creation of completely new elements within geological layers.", "isCorrect": false, "rationale": "Geological layers change chemically and physically, but biological evolution focuses on living populations."},
+        {"text": "A predetermined progression toward absolute complexity.", "isCorrect": false, "rationale": "As notes highlight, evolution has no fixed direction or goal towards ultimate complexity."}
+      ],
+      "hint": "Look at the very top underlined and written notes under section 17.1."
+    },
+    {
+      "question": "What did Darwin suggest would thoroughly disrupt or falsify evolutionary theory, according to the handwritten note?",
+      "options": [
+        {"text": "Finding a fossil rabbit in the Precambrian layer.", "isCorrect": true, "rationale": "Finding a modern mammal fossil in an ancient geological era long before mammals evolved would break the chronological sequence required by evolution."},
+        {"text": "Discovering that some modern species share structural proteins.", "isCorrect": false, "rationale": "Shared proteins support evolutionary theory by demonstrating common molecular descent."},
+        {"text": "Observing a mutation that is completely neutral to survival.", "isCorrect": false, "rationale": "Neutral mutations are fully expected and explicitly mentioned on your third sheet as part of natural variation."},
+        {"text": "Uncovering an isolated island with no native land mammals.", "isCorrect": false, "rationale": "Isolated ocean islands lacking native land mammals is predicted by biogeography, supporting the theory."}
+      ],
+      "hint": "Find the asterisk note on page 1 that mentions a specific mammal in a specific ancient geological era."
+    },
+    {
+      "question": "According to the 'Is evolution theory or fact?' section, how are 'facts' distinguished from 'theory'?",
+      "options": [
+        {"text": "Facts are verified observations like the Earth's age, while the theory explains how all these facts and mechanisms fit together.", "isCorrect": true, "rationale": "Evolution incorporates indisputable facts (like the age of the Earth) into a comprehensive framework or theory that explains biological change."},
+        {"text": "The theory is an unproven guess, while the facts represent things that have been seen in a laboratory setting.", "isCorrect": false, "rationale": "A scientific theory is a well-tested explanation unifying broad observations, not a mere guess."},
+        {"text": "Facts are temporary opinions, whereas the theory remains rigid and can never be changed.", "isCorrect": false, "rationale": "Theories are subject to minor modification as new data emerges, while facts represent established observations."},
+        {"text": "They mean the exact same thing in modern scientific documentation.", "isCorrect": false, "rationale": "Facts are direct observations, while a theory is a grand framework that synthesizes those observations."}
+      ],
+      "hint": "Look at the bullet points directly detailing the Earth's age and the phrase 'subject to change' on sheet 1."
+    },
+    {
+      "question": "Your notes state that life started approximately how many years ago?",
+      "options": [
+        {"text": "3.5 billion years ago", "isCorrect": true, "rationale": "The notes explicitly mark 3.5 billion years ago as the factual timeframe for the origin of life on Earth."},
+        {"text": "4.5 billion years ago", "isCorrect": false, "rationale": "This is the estimated age of the Earth itself, while life emerged slightly later."},
+        {"text": "6,000 years ago", "isCorrect": false, "rationale": "This reflects the traditional European belief before modern geology and biology disproved it."},
+        {"text": "10 billion years ago", "isCorrect": false, "rationale": "This timeframe predates the formation of our solar system and the planet Earth entirely."}
+      ],
+      "hint": "Check the numbers underlined under the 'It is fact that:' sub-bullet on sheet 1."
+    },
+    {
+      "question": "Which animal did Darwin compare to modern armadillos to illustrate that species vary over time?",
+      "options": [
+        {"text": "Glyptodont", "isCorrect": true, "rationale": "The glyptodont is an extinct, giant armored mammal that shared a striking structural blueprint with modern armadillos in the same region."},
+        {"text": "Patagonian hare", "isCorrect": false, "rationale": "The Patagonian hare was used to illustrate geographic or global variation among living species, not variations over time."},
+        {"text": "Rheas", "isCorrect": false, "rationale": "Rheas are flightless birds used to demonstrate how modern species vary across different geographic grasslands."},
+        {"text": "Tiktaalik", "isCorrect": false, "rationale": "Tiktaalik is a transitional fossil bridging fish and tetrapods, not a direct relative compared specifically to modern armadillos."}
+      ],
+      "hint": "Look for a handwritten star next to point '3. Species vary over time' on the first page."
+    },
+    {
+      "question": "What is the primary ecological trait shared by the Patagonian hare and the standard rabbit, according to your biogeography notes?",
+      "options": [
+        {"text": "They occupy similar grassland niches on entirely different continents.", "isCorrect": true, "rationale": "Because they occupy equivalent roles in distant ecosystems, natural selection molded them into similar body plans."},
+        {"text": "They are closely related species that recently diverged on the same island.", "isCorrect": false, "rationale": "They are distantly related mammals separated by a vast ocean ecosystem."},
+        {"text": "They both lack heritable variation due to extreme environmental pressures.", "isCorrect": false, "rationale": "All wild populations maintain heritable variation; environmental pressure acts upon this pre-existing diversity."},
+        {"text": "They represent a clear transitional series found in sequential fossil layers.", "isCorrect": false, "rationale": "They are modern, living organisms representing convergent evolution, not a fossil sequence."}
+      ],
+      "hint": "Review the handwritten notation stating 'The grasslands of the world' near the top section of the Voyage of the Beagle notes."
+    },
+    {
+      "question": "Before geology became a recognized science, what did many Europeans assume about the Earth and its inhabitants?",
+      "options": [
+        {"text": "The Earth was around 6,000 years old and neither it nor its species had changed much.", "isCorrect": true, "rationale": "The prevailing view was that the Earth was relatively young and structurally static since its origin."},
+        {"text": "The Earth was billions of years old but biological organisms changed daily.", "isCorrect": false, "rationale": "Deep time was not generally accepted or understood until geologists like Hutton and Lyell published their findings."},
+        {"text": "All species evolved rapidly through artificial cross-breeding programs.", "isCorrect": false, "rationale": "Artificial breeding was understood by farmers, but it wasn't viewed as a universal mechanism for historical planetary change."},
+        {"text": "Species regularly transformed through the random activation of pseudogenes.", "isCorrect": false, "rationale": "Pseudogenes require modern molecular genetics to be discovered and were entirely unknown during this era."}
+      ],
+      "hint": "Check the introductory bullets under Section 17.2: 'IDEAS THAT INFLUENCED DARWIN'."
+    },
+    {
+      "question": "What two specific real-world geological events did Darwin witness on his voyage that backed Lyell's concepts?",
+      "options": [
+        {"text": "An earthquake and a volcanic eruption.", "isCorrect": true, "rationale": "Witnessing these events allowed Darwin to observe firsthand how natural forces dramatically shift the Earth's physical landscape over time."},
+        {"text": "The rapid split of a continental land bridge and sudden glacial melting.", "isCorrect": false, "rationale": "While land bridges are discussed in biogeography, Darwin did not witness a land bridge split during his voyage."},
+        {"text": "The immediate fossilization of a Patagonian hare and a glyptodont.", "isCorrect": false, "rationale": "Fossilization takes thousands to millions of years and cannot be observed dynamically during a brief voyage."},
+        {"text": "Human artificial selection altering pigeon variations in under a week.", "isCorrect": false, "rationale": "Artificial selection of pigeons takes multiple generations of selective breeding and is not a geological event."}
+      ],
+      "hint": "Look closely at the sub-bullets detailing Hutton and Lyell on the second note page."
+    },
+    {
+      "question": "What Thomas Malthus declare would happen if human populations continued to grow exponentially without limits?",
+      "options": [
+        {"text": "Overcrowding would lead to war, famine, and disease as resources run out.", "isCorrect": true, "rationale": "Malthus observed that while populations grow exponentially, resources increase more slowly, ensuring an eventual struggle for survival."},
+        {"text": "Individuals would mutate faster to adapt to the overcrowding.", "isCorrect": false, "rationale": "Malthus was an economist focusing on population statistics and resource allocation, not a geneticist."},
+        {"text": "The gene pool would expand to eliminate all genetic defects.", "isCorrect": false, "rationale": "Population growth doesn't naturally wipe out genetic defects; it typically increases competition."},
+        {"text": "Artificial selection would automatically balance out the resource deficit.", "isCorrect": false, "rationale": "Artificial selection is an intentional breeding process and cannot fix resource deficits caused by raw population numbers."}
+      ],
+      "hint": "Find the section under Malthus labeled with 'MALTHUSIAN' on sheet 2."
+    },
+    {
+      "question": "Darwin realized that Malthus’s ideas applied even more strongly to other organisms because:",
+      "options": [
+        {"text": "Most organisms produce far more offspring than can possibly survive and reproduce.", "isCorrect": true, "rationale": "Wild plants and animals frequently produce hundreds or thousands of offspring, yet resources limit how many reach adulthood."},
+        {"text": "Other organisms have much shorter lifespans and thus acquire more traits.", "isCorrect": false, "rationale": "Acquiring traits during a lifetime is Lamarck's incorrect mechanism, not a property of population dynamics."},
+        {"text": "Non-human species lack any pre-existing heritable variation.", "isCorrect": false, "rationale": "Non-human organisms have significant heritable variation, which is the foundational raw material for natural selection."},
+        {"text": "Wild populations do not possess functional gene pools.", "isCorrect": false, "rationale": "Every breeding population has a gene pool containing its collective alleles."}
+      ],
+      "hint": "Look at the sub-bullets right after 'Darwin saw that this applied more to other organisms' on the second page."
+    },
+    {
+      "question": "Why is the inheritance of acquired characteristics considered incorrect today?",
+      "options": [
+        {"text": "Changes to physical traits during an individual's life do not alter the DNA passed to offspring.", "isCorrect": true, "rationale": "An organism's gametes are unaffected by phenotypic changes or injuries sustained through day-to-day use and disuse."},
+        {"text": "It requires organisms to have matching pseudogenes to function properly.", "isCorrect": false, "rationale": "Pseudogenes are non-functional remnants and have no bearing on why Lamarck's mechanism fails."},
+        {"text": "Natural selection is too fast for acquired traits to be registered.", "isCorrect": false, "rationale": "Natural selection typically acts across generations over long timelines; it doesn't block acquired traits based on speed."},
+        {"text": "Artificial selection completely overrides any acquired characteristics.", "isCorrect": false, "rationale": "Artificial selection operates on heritable genetic variants chosen by breeders, not by negating acquired physical traits."}
+      ],
+      "hint": "Look for the handwritten exclamation 'Wrong!!!' next to Lamarck's mechanism on sheet 2."
+    },
+    {
+      "question": "What primary example did Darwin study to explore how variation provides the raw material for change under domestic control?",
+      "options": [
+        {"text": "Pigeons", "isCorrect": true, "rationale": "Darwin bred domestic pigeons to see how selecting for subtle variations could drastically change physical forms across generations."},
+        {"text": "Cheetahs", "isCorrect": false, "rationale": "Cheetahs are wild animals used later in your notes to show competition among siblings, not domestic breeding."},
+        {"text": "Patagonian hares", "isCorrect": false, "rationale": "Patagonian hares are wild mammals whose features evolved through natural, geographic selection pressures."},
+        {"text": "Guppies", "isCorrect": false, "rationale": "Guppies are highlighted to explain color differences under varying natural predator pressures, not domestic selection."}
+      ],
+      "hint": "Check the bullet points under '4) Artificial Selection' on sheet 2."
+    },
+    {
+      "question": "Who was Alfred Russel Wallace?",
+      "options": [
+        {"text": "A naturalist working in Malaysia who independently arrived at the same conclusions about evolution as Darwin.", "isCorrect": true, "rationale": "Wallace developed an identical concept of natural selection, which prompted Darwin to finally publish his own extensive findings."},
+        {"text": "The geologist who discovered the transitional Tiktaalik fossil in the Arctic.", "isCorrect": false, "rationale": "Tiktaalik was discovered much later by modern paleontologists, not by Wallace."},
+        {"text": "A prominent economist who mapped out human exponential population growth.", "isCorrect": false, "rationale": "This describes Thomas Malthus, who studied economics rather than natural history in Malaysia."},
+        {"text": "Darwin's primary assistant aboard the HMS Beagle journey.", "isCorrect": false, "rationale": "Darwin worked as the primary naturalist on the Beagle; Wallace was an independent researcher working in a different region."}
+      ],
+      "hint": "Look at section 17.3 for a naturalist who sent Darwin a letter containing matching ideas."
+    },
+    {
+      "question": "What is the title of the definitive book published by Charles Darwin in 1859?",
+      "options": [
+        {"text": "On the Origin of Species", "isCorrect": true, "rationale": "Darwin published this landmark work in 1859, outlining his theory of evolution by natural selection with extensive supporting evidence."},
+        {"text": "The Principles of Geology", "isCorrect": false, "rationale": "This book was written by Charles Lyell and greatly influenced Darwin's understanding of deep time."},
+        {"text": "The Voyage of the Beagle", "isCorrect": false, "rationale": "This was Darwin's personal travel log and journal, not his primary scientific treatise outlining natural selection."},
+        {"text": "The Malthusian Dilemma", "isCorrect": false, "rationale": "This phrase refers generally to resource limits based on Malthus's essays, not a book by Darwin."}
+      ],
+      "hint": "Find the underlined book title located near the bottom of sheet 2."
+    },
+    {
+      "question": "According to your notes, what happens to cheetah cubs within a single generation?",
+      "options": [
+        {"text": "A mother gives birth to 5-7 cubs, but only 2-3 typically survive to adulthood due to competition for resources.", "isCorrect": true, "rationale": "This real-world example demonstrates the intense struggle for existence occurring even among close relatives in a population."},
+        {"text": "They all survive by developing identical behavioral adaptations through use and disuse.", "isCorrect": false, "rationale": "Lamarckian use and disuse is incorrect, and the notes clearly state that most cubs do not survive."},
+        {"text": "They adapt quickly by sharing alleles evenly across their whole gene pool.", "isCorrect": false, "rationale": "Sharing alleles evenly would imply a lack of natural selection; survival is skewed toward those with advantageous variations."},
+        {"text": "They split into distinct species depending on how fast they run in their first month.", "isCorrect": false, "rationale": "Speciation takes many generations and geographic or reproductive isolation; it doesn't occur within a single month based on running speed."}
+      ],
+      "hint": "Look for the cheetah example under '1) Struggle for Existence' on the sheet titled 'EVOLUTION BY NATURAL SELECTION'."
+    },
+    {
+      "question": "What are the three categories of adaptations listed under 'Heritable Variation'?",
+      "options": [
+        {"text": "Anatomical, Physiological, and Behavioral.", "isCorrect": true, "rationale": "An adaptation can be structural (anatomical), internal/chemical (physiological), or action-based (behavioral)."},
+        {"text": "Fossilized, Transitional, and Radioactive.", "isCorrect": false, "rationale": "These terms describe methods of discovering and dating historical evidence, not categories of organismal adaptations."},
+        {"text": "Malthusian, Lamarckian, and Darwinian.", "isCorrect": false, "rationale": "These names represent different historical scientists and concepts rather than phenotypic adaptation types."},
+        {"text": "Biogeographical, Homologous, and Vestigial.", "isCorrect": false, "rationale": "These are categories of evidence used to support evolutionary theory."}
+      ],
+      "hint": "Look at the bulleted list located right beneath the definition of 'Adaptation' on sheet 3."
+    },
+    {
+      "question": "How is 'Fitness' precisely defined in evolutionary biology?",
+      "options": [
+        {"text": "How well an organism can survive and reproduce in its specific environment.", "isCorrect": true, "rationale": "Fitness is not just about raw physical strength; it is a measure of reproductive success relative to environmental conditions."},
+        {"text": "The absolute physical speed and muscle mass of an individual compared to its peers.", "isCorrect": false, "rationale": "Speed and strength can contribute to fitness, but they mean nothing evolutionarily if the organism fails to reproduce."},
+        {"text": "The total number of mutations an organism accumulates during its life.", "isCorrect": false, "rationale": "Accumulating mutations does not inherently mean an organism is better adapted or more successful at reproducing."},
+        {"text": "An organism's ultimate capacity to adapt consciously to future climate shifts.", "isCorrect": false, "rationale": "Organisms cannot predict or consciously adapt to future shifts; fitness is evaluated based on current environmental demands."}
+      ],
+      "hint": "Check the underlined term 'Fitness' under '3. Survival of the Fittest' on sheet 3."
+    },
+    {
+      "question": "What is the handwritten takeaway regarding guppy coloration when predators are *absent*?",
+      "options": [
+        {"text": "Guppies stand out more with brighter colors because there is no predator to select against visibility.", "isCorrect": true, "rationale": "Without predators, sexual selection dominates, favoring brighter colors that attract mates despite making guppies more visible."},
+        {"text": "Guppies lose all their color variations to match the background water tones.", "isCorrect": false, "rationale": "They gain bright color combinations because the threat of being spotted and eaten by big fish is removed."},
+        {"text": "They automatically stop mutating to preserve their current gene pool.", "isCorrect": false, "rationale": "Mutations occur randomly regardless of predator presence or absence."},
+        {"text": "They acquire alternative defensive behaviors like inflating their bodies.", "isCorrect": false, "rationale": "The note explicitly links guppy dynamics to their pigmentation and visibility to big fish."}
+      ],
+      "hint": "Read the handwritten note about 'Guppy Coloration' in the middle of sheet 3."
+    },
+    {
+      "question": "According to the notes, mutations occur randomly and can have three possible impacts on an organism. What are they?",
+      "options": [
+        {"text": "Helpful (+), detrimental (-), or neutral.", "isCorrect": true, "rationale": "Mutations may improve survival odds, cause harm/death, or have no noticeable effect on fitness."},
+        {"text": "Anatomical, physiological, or behavioral.", "isCorrect": false, "rationale": "These are the types of adaptations resulting from selected variations, not the immediate raw value of mutations."},
+        {"text": "Geological, radioactive, or continental.", "isCorrect": false, "rationale": "These are environmental and dating terms, not biological consequences of DNA mutations."},
+        {"text": "Divergent, convergent, or vestigial.", "isCorrect": false, "rationale": "These terms refer to broader macroevolutionary patterns and structures across lineages."}
+      ],
+      "hint": "Look closely at the bullet points beneath 'Mutations happen randomly and are either:' on sheet 3."
+    },
+    {
+      "question": "Is evolution considered a completely random process? Why or why not?",
+      "options": [
+        {"text": "No, because natural selection systematically favors the survival and reproduction of the fittest individuals.", "isCorrect": true, "rationale": "While the mutations that introduce new traits are random, the filter of natural selection is highly non-random, weeding out disadvantageous traits."},
+        {"text": "Yes, because every single trait is determined entirely by unpredictable mutations without environmental influence.", "isCorrect": false, "rationale": "Environmental pressures act as a non-random filter on which mutations persist in a population."},
+        {"text": "Yes, because there are always clear 'winners and losers' chosen completely by chance.", "isCorrect": false, "rationale": "The winners and losers are determined by how well their heritable traits match environmental demands, not by pure luck."},
+        {"text": "No, because organisms can actively modify their own DNA to survive tough conditions.", "isCorrect": false, "rationale": "Organisms cannot direct their own genetic changes; they must rely on whatever variation is already present."}
+      ],
+      "hint": "Check the handwritten response to the question 'Is evolution random?' at the bottom of sheet 3."
+    },
+    {
+      "question": "What sub-discipline is defined as 'The study of where organisms live now and where they and their ancestors lived in the past'?",
+      "options": [
+        {"text": "Biogeography", "isCorrect": true, "rationale": "Biogeography examines global distribution patterns to piece together how geographic separation and environments shape lineages."},
+        {"text": "Embryology", "isCorrect": false, "rationale": "Embryology focuses on studying early developmental stages across species, not their geographic distributions."},
+        {"text": "Radioactive Dating", "isCorrect": false, "rationale": "This is a laboratory technique used to determine the exact numerical age of rocks and fossils."},
+        {"text": "Anatomy", "isCorrect": false, "rationale": "Anatomy is the study of structural forms and bone arrangements within organisms."}
+      ],
+      "hint": "Look at the very top heading of section 17.4: 'EVIDENCE OF EVOLUTION'."
+    },
+    {
+      "question": "Biogeography involves an integrated understanding of which three major components?",
+      "options": [
+        {"text": "Distribution of modern species/fossils, Islands, and Plate Tectonics.", "isCorrect": true, "rationale": "Combining modern distributions, unique island ecosystems, and moving continents provides a complete picture of evolutionary history."},
+        {"text": "Acquired traits, artificial selection, and overcrowding models.", "isCorrect": false, "rationale": "These concepts describe mechanisms and influences on historical thought, not the geographic distribution of organisms."},
+        {"text": "Anatomy, embryology, and universal genetic codes.", "isCorrect": false, "rationale": "These represent separate lines of structural and molecular evidence for evolution."},
+        {"text": "Radioactive dating, cladograms, and transitional fossils.", "isCorrect": false, "rationale": "These are tools used to establish historical timelines and structural connections, not geographic dynamics."}
+      ],
+      "hint": "Check the indented bulleted list right below the bolded title 'Biogeography' on sheet 4."
+    },
+    {
+      "question": "According to the notes, why do closely related species sometimes develop different adaptations?",
+      "options": [
+        {"text": "They occupy different ecological niches that present different selective pressures.", "isCorrect": true, "rationale": "When groups of a single species are separated into distinct roles or islands, natural selection favors different variations, leading to divergent evolution."},
+        {"text": "They completely switch their universal genetic code to stay separate.", "isCorrect": false, "rationale": "The universal genetic code is shared by all living things and does not change when species diversify."},
+        {"text": "They intentionally produce mutations to ensure they look different.", "isCorrect": false, "rationale": "Mutations occur randomly, not out of a conscious desire to differentiate from relatives."},
+        {"text": "Their environments completely block all heritable variation.", "isCorrect": false, "rationale": "Without heritable variation, populations cannot adapt or diverge over time."}
+      ],
+      "hint": "Look at the handwritten answers under 'Patterns of Biogeography: 2 Main Patterns' on sheet 4."
+    },
+    {
+      "question": "What is handwritten next to the description of 'Isolated Ocean Islands'?",
+      "options": [
+        {"text": "Middle of the ocean, volcanoes (hard to get to).", "isCorrect": true, "rationale": "Isolated oceanic islands form from volcanic activity far from mainlands, limiting the types of organisms that can colonize them."},
+        {"text": "Connected by land bridges during every ice age.", "isCorrect": false, "rationale": "Continental islands are connected by land bridges, whereas oceanic islands remain isolated by deep water."},
+        {"text": "Inhabited primarily by native land mammals and freshwater fish.", "isCorrect": false, "rationale": "Your notes explicitly state that isolated oceanic islands lack native land mammals and freshwater fish because they cannot easily cross wide stretches of open ocean."},
+        {"text": "Completely lacking in any plant or insect biodiversity.", "isCorrect": false, "rationale": "Plants and insects are common on these islands because they can be carried long distances by wind, water, or birds."}
+      ],
+      "hint": "Look for the cursive handwritten text directly adjacent to the 'Isolated Ocean Islands' section on sheet 4."
+    },
+    {
+      "question": "What types of organisms are typically *missing* from isolated oceanic islands, and why?",
+      "options": [
+        {"text": "Freshwater fish, amphibians, reptiles, and land mammals; because they cannot cross the saltwater ocean to reach them.", "isCorrect": true, "rationale": "These animals cannot survive long journeys across open saltwater, so they are rarely found on remote volcanic islands."},
+        {"text": "Birds and flying insects; because the strong ocean winds prevent them from landing safely.", "isCorrect": false, "rationale": "Birds and insects are among the most common inhabitants of remote islands because they can fly or drift there."},
+        {"text": "Plants and mosses; because volcanic rock lacks the soil nutrients required for their growth.", "isCorrect": false, "rationale": "Plants readily colonize volcanic islands once wind or birds transport their seeds there."},
+        {"text": "Microorganisms and bacteria; because the extreme isolation keeps the islands sterile.", "isCorrect": false, "rationale": "Microorganisms are ubiquitous and easily transported globally by wind and ocean currents."}
+      ],
+      "hint": "Review the specific 'WHY?' question under the Isolated Ocean Islands section on sheet 4."
+    },
+    {
+      "question": "What example is handwritten to illustrate a 'Continental Island' that is close to a continent and easy to access?",
+      "options": [
+        {"text": "Great Britain", "isCorrect": true, "rationale": "Great Britain is a continental island that was repeatedly linked to mainland Europe by land bridges during past ice ages."},
+        {"text": "Galapagos Islands", "isCorrect": false, "rationale": "The Galapagos are classic isolated oceanic islands formed by volcanoes far out in the Pacific Ocean."},
+        {"text": "Hawaii", "isCorrect": false, "rationale": "Hawaii is a remote oceanic archipelago formed by open-ocean volcanic hotspots, not a continental island."},
+        {"text": "Malaysia", "isCorrect": false, "rationale": "Malaysia is a peninsula and region of Southeast Asia, not an example of a small continental island listed in your notes."}
+      ],
+      "hint": "Look for the handwritten arrow pointing near 'Continental Islands' mentioning 'Britain' and a specific historical land mass."
+    },
+    {
+      "question": "What specific land bridge example is written out on sheet 4?",
+      "options": [
+        {"text": "Doggerland (Great Britain to Europe) or Bering (Asia to N. America).", "isCorrect": true, "rationale": "These land bridges allowed land animals to migrate between major landmasses during periods of lower sea levels."},
+        {"text": "The Wallace Line splitting Australia from Antarctica.", "isCorrect": false, "rationale": "The Wallace Line represents a deep-water ocean trench that prevented migration, not a dry land bridge."},
+        {"text": "The volcanic ridge connecting Hawaii directly to California.", "isCorrect": false, "rationale": "No such ridge exists, and Hawaii has always been isolated from the North American mainland."},
+        {"text": "The artificial canal system connecting South America to the Galapagos.", "isCorrect": false, "rationale": "There is no canal or land connection between South America and the volcanic Galapagos Islands."}
+      ],
+      "hint": "Examine the handwritten text immediately next to 'How did they get there? Land Bridges'."
+    },
+    {
+      "question": "What is 'Pangaea' as mentioned in your plate tectonics section?",
+      "options": [
+        {"text": "The ancient supercontinent whose gradual breakup explains fossil distribution across now-separated landmasses.", "isCorrect": true, "rationale": "Continental drift separated once-continuous populations, explaining why identical fossils are found on continents separated by vast oceans today."},
+        {"text": "The deep ocean trench that separates Asian fauna from Australian fauna.", "isCorrect": false, "rationale": "This trench defines the Wallace Line, not the supercontinent Pangaea."},
+        {"text": "A transitional fossil that links ancient marine reptiles to modern land mammals.", "isCorrect": false, "rationale": "Pangaea is a geological landmass, not an individual fossil organism."},
+        {"text": "The scientific name for the universal ancestor of all Galapagos finches.", "isCorrect": false, "rationale": "The ancestral finch was a real bird from the South American mainland, not a supercontinent."}
+      ],
+      "hint": "Look for the definition next to 'Plate tectonics = continental movement' on sheet 4."
+    },
+    {
+      "question": "What is the name of the biogeographical boundary that separates Asian fauna from Australian fauna, as recorded in your handwritten notes?",
+      "options": [
+        {"text": "The Wallace Line", "isCorrect": true, "rationale": "The Wallace Line marks a deep water channel where plate tectonics brought two distinct faunal regions close together while preventing land animals from crossing."},
+        {"text": "The Malthusian Divide", "isCorrect": false, "rationale": "This is a made-up term; Malthus focused on human population dynamics, not geographic boundaries in Indonesia."},
+        {"text": "The Pangaean Fault", "isCorrect": false, "rationale": "Pangaea refers to the ancient supercontinent, not the modern faunal boundary discovered by Alfred Russel Wallace."},
+        {"text": "The Lyell Boundary", "isCorrect": false, "rationale": "Charles Lyell focused on general principles of geology rather than specific zoological boundaries in Southeast Asia."}
+      ],
+      "hint": "Look for a handwritten note mentioning 'Asian fauna and Australian fauna' near the middle-bottom of sheet 4."
+    },
+    {
+      "question": "What dating technique has allowed scientists to establish that the Earth is approximately 4.5 billion years old?",
+      "options": [
+        {"text": "Radioactive dating", "isCorrect": true, "rationale": "Radioactive dating measures the decay of isotopes in rocks to determine their absolute age in years."},
+        {"text": "Anatomical comparison", "isCorrect": false, "rationale": "Anatomy reveals structural relationships between species but cannot determine the numerical age of rocks or the planet."},
+        {"text": "Biogeographical mapping", "isCorrect": false, "rationale": "Mapping geographic distributions helps trace evolutionary history but does not provide absolute dates for geological layers."},
+        {"text": "Lamarckian cross-indexing", "isCorrect": false, "rationale": "This is a fictional term; Lamarck’s ideas focused on use and disuse, not geological dating."}
+      ],
+      "hint": "Look for the bolded term under the '2. FOSSILS' heading on page 4."
+    },
+    {
+      "question": "What is a 'Cladogram'?",
+      "options": [
+        {"text": "A diagram showing evolutionary relationships among organisms, similar to a family tree.", "isCorrect": true, "rationale": "Cladograms use branching lines to illustrate how species diverged from shared common ancestors over time."},
+        {"text": "A specialized laboratory tool used to measure the radiation remaining in fossil bones.", "isCorrect": false, "rationale": "Measuring radiation is done via mass spectrometers for radioactive dating, not with cladograms."},
+        {"text": "A map tracking the movement of continents due to plate tectonics.", "isCorrect": false, "rationale": "Continental movement maps display geological drift, whereas cladograms display biological lineage relationships."},
+        {"text": "The complete database of an organism's expressed genes.", "isCorrect": false, "rationale": "The total genetic material is a genome, while a cladogram is a diagram showing evolutionary history."}
+      ],
+      "hint": "Check the definition right next to 'Cladogram' on page 4, near your handwritten chart."
+    },
+    {
+      "question": "On your handwritten vertebrate cladogram, what trait is listed as evolving right before 'birds & mammals'?",
+      "options": [
+        {"text": "4 legs", "isCorrect": true, "rationale": "The appearance of four limbs (tetrapod body plan) was a key adaptation for vertebrates moving onto land before specialized groups emerged."},
+        {"text": "A backbone", "isCorrect": false, "rationale": "A backbone evolved much earlier on the tree, separating ancient fish from non-vertebrates."},
+        {"text": "Hard shells", "isCorrect": false, "rationale": "Hard shells are handwritten as an adaptation branching off for alternative groups, not the primary trait preceding birds/mammals."},
+        {"text": "Universal genetic code", "isCorrect": false, "rationale": "The universal genetic code evolved at the origin of life, long before the first vertebrates appeared."}
+      ],
+      "hint": "Look closely at the timeline axis and labels written along the diagonal lines of the cladogram sketch on sheet 4."
+    },
+    {
+      "question": "What is a 'Transitional Fossil'?",
+      "options": [
+        {"text": "A fossil that bridges an evolutionary gap by displaying intermediate characteristics between two distinct major groups.", "isCorrect": true, "rationale": "Fossils like Tiktaalik exhibit traits of both ancestral fish and descendant land animals, documenting structural transitions over time."},
+        {"text": "A fossil that has been completely destroyed during radioactive dating.", "isCorrect": false, "rationale": "Destructive testing can occur during dating, but that does not define the evolutionary significance of a transitional fossil."},
+        {"text": "An organism that altered its entire skeletal structure within a single lifetime.", "isCorrect": false, "rationale": "Individual organisms cannot alter their skeletal structures within a lifetime; transitions occur across entire populations over generations."},
+        {"text": "A modern animal that has recently reverted back to an ancient ancestral form.", "isCorrect": false, "rationale": "Evolution does not run backward to recreate extinct ancestral species; modern organisms retain remnants of their history but remain distinct."}
+      ],
+      "hint": "Read the text next to the underlined term 'Transitional Fossil' at the bottom of sheet 4."
+    },
+    {
+      "question": "What specific organism is handwritten to describe a transitional link between 'lobed fin and tetrapod'?",
+      "options": [
+        {"text": "Tiktaalik", "isCorrect": true, "rationale": "Tiktaalik is an intermediate fossil that possesses both fish-like scales and fins as well as tetrapod-like ribs, a neck, and limb-like bone structures."},
+        {"text": "Archaeopteryx", "isCorrect": false, "rationale": "Archaeopteryx is a transitional fossil that bridges the gap between reptiles and birds, not lobed fins and tetrapods."},
+        {"text": "Glyptodont", "isCorrect": false, "rationale": "The glyptodont is an extinct relative of modern armadillos, illustrating variation over time within a single mammal lineage."},
+        {"text": "Patagonian Hare", "isCorrect": false, "rationale": "The Patagonian hare is a living mammal, not an ancient transitional fossil."}
+      ],
+      "hint": "Check the very bottom line of handwritten text on page 4, right underneath 'Many recent fossil finds fill in the gaps'."
+    },
+    {
+      "question": "What transitional fossil is noted at the top of page 5 as bridging the gap between 'bird/reptile'?",
+      "options": [
+        {"text": "Archaeopteryx", "isCorrect": true, "rationale": "Archaeopteryx is a classic transitional organism displaying both reptilian features (teeth, long bony tail) and bird features (feathers)."},
+        {"text": "Tiktaalik", "isCorrect": false, "rationale": "Tiktaalik is an intermediate form between fish and tetrapods, which appears earlier in the fossil record."},
+        {"text": "The Ancestral Whale", "isCorrect": false, "rationale": "Fossil whales document the transition from four-legged land mammals back into marine mammals, not the transition from reptiles to birds."},
+        {"text": "The Modern Horse", "isCorrect": false, "rationale": "The horse fossil record displays a transition from small, multi-toed forest browsers to large, single-hoofed grassland runners."}
+      ],
+      "hint": "Look at the very top left corner list of page 5, right next to the handwritten text 'bird/reptile'."
+    },
+    {
+      "question": "Analogous structures have different forms but similar functions (like bird wings and insect wings). This implies that the animals are:",
+      "options": [
+        {"text": "NOT closely related; they evolved similar solutions independently due to similar selective pressures.", "isCorrect": true, "rationale": "Analogous structures arise through convergent evolution in unrelated lineages, rather than being inherited from a common ancestor."},
+        {"text": "Closely related species that shared a recent common ancestor with wings.", "isCorrect": false, "rationale": "Birds and insects belong to entirely different phyla; their wings evolved independently from different ancestral tissues."},
+        {"text": "Undergoing rapid artificial selection controlled by human breeders.", "isCorrect": false, "rationale": "The evolution of wings in wild birds and insects was driven by natural selection over millions of years, not human breeding."},
+        {"text": "Using Lamarckian inheritance to modify their limbs through daily flight exercises.", "isCorrect": false, "rationale": "Daily exercise does not alter an organism's genes, meaning these traits cannot be passed on through Lamarckian mechanisms."}
+      ],
+      "hint": "Look for the underlined and capitalized words under 'Analogous structures' on sheet 5."
+    },
+    {
+      "question": "What is the evolutionary explanation for why human embryos develop gill slits and tails during early development?",
+      "options": [
+        {"text": "Humans share common ancestors with ancient vertebrates that possessed functional gills and tails.", "isCorrect": true, "rationale": "Organisms retain ancestral developmental pathways during early embryonic stages, reflecting their shared evolutionary history."},
+        {"text": "Human embryos must breathe underwater while developing in amniotic fluid.", "isCorrect": false, "rationale": "Embryonic gill slits do not function as breathing organs; oxygen is supplied entirely by the mother via the placenta."},
+        {"text": "Random mutations generate completely new structures in every individual embryo.", "isCorrect": false, "rationale": "Embryonic development follows highly conserved genetic blueprints shared across species, rather than being entirely random."},
+        {"text": "Artificial selection has favored these traits to improve infant flexibility.", "isCorrect": false, "rationale": "These temporary embryonic traits are not visible or selected for by human breeding programs."}
+      ],
+      "hint": "Read the 'Embryology' block on the final sheet and look at the capitalized header 'HUMAN GILL SLITS AND TAILS'."
+    },
+    {
+      "question": "What are 'Pseudogenes' as defined in your molecular genetics notes?",
+      "options": [
+        {"text": "Genes that are no longer used because they are turned off or broken, acting as 'fake' or non-functional remnants.", "isCorrect": true, "rationale": "Pseudogenes (like the yolk protein genes found in humans) are remnants of genes that were functional in our evolutionary ancestors."},
+        {"text": "Artificially engineered genes inserted into domestic pigeons to alter their traits.", "isCorrect": false, "rationale": "Pseudogenes occur naturally through evolutionary decay, not via modern genetic engineering in domestic animals."},
+        {"text": "Highly active genes that accelerate an individual's mutation rate under stress.", "isCorrect": false, "rationale": "Pseudogenes are non-functional and do not actively change an organism's mutation rate."},
+        {"text": "The primary genes responsible for building homologous limb bones across all tetrapods.", "isCorrect": false, "rationale": "Homologous limb bones are constructed by functional, highly conserved developmental genes, not broken pseudogenes."}
+      ],
+      "hint": "Look at the handwritten definition 'Fake gene' next to item '3)' under '4. Molecular: DNA and Proteins' on sheet 5."
+    },
+    {
+      "question": "What does the boxed statement on sheet 5 declare about genetic similarity?",
+      "options": [
+        {"text": "The more closely related two species are, the more similar their DNA and proteins are.", "isCorrect": true, "rationale": "Closely related species share a more recent common ancestor, leaving less time for mutations to accumulate and diverge their genetic sequences."},
+        {"text": "Species that live on continental islands always discard their ancestral DNA sequences.", "isCorrect": false, "rationale": "Island species retain their ancestral DNA blueprints, which helps naturalists trace their mainland origins."},
+        {"text": "Natural selection ensures that no two species can ever share homologous proteins.", "isCorrect": false, "rationale": "Shared homologous proteins are common and provide strong molecular evidence for shared ancestry."},
+        {"text": "Anatomical traits are completely independent of underlying DNA sequences.", "isCorrect": false, "rationale": "Anatomical structures are built according to genetic instructions, meaning they are deeply connected to DNA."}
+      ],
+      "hint": "Read the text inside the prominent rectangular box located in the middle-right of page 5."
+    },
+    {
+      "question": "What modern, real-world example of 'Observation of evolution in nature' is noted in the final summary box on page 5?",
+      "options": [
+        {"text": "Antibiotic resistance in bacteria, the Grants' work on Galapagos finches, and crickets shifting from singing to silent.", "isCorrect": true, "rationale": "These examples demonstrate that evolutionary change can be directly observed and tracked by scientists in real time."},
+        {"text": "The rapid conversion of domestic pigeons back into ancestral glyptodonts.", "isCorrect": false, "rationale": "Pigeons and glyptodonts belong to entirely different mammalian and avian lineages; one cannot turn into the other."},
+        {"text": "The sudden formation of a land bridge connecting Great Britain back to mainland Europe.", "isCorrect": false, "rationale": "Land bridge formation is a long-term geological process driven by ice ages and plate tectonics, not an example of real-time biological evolution."},
+        {"text": "A population of cheetahs consciously developing physiological adaptations to heat within one summer.", "isCorrect": false, "rationale": "Cheetahs cannot consciously alter their physiology; adaptation occurs across generations through the survival of individuals with advantageous heritable traits."}
+      ],
+      "hint": "Review the items listed under the 'Observation' heading and inside the final bottom-right box on your last page."
+    }
+];
+
+    const container = document.getElementById('questions-container');
+
+    // Generate elements dynamically
+    quizData.forEach((q, qIndex) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `q-card-${qIndex}`;
+
+        const qText = document.createElement('div');
+        qText.className = 'question-text';
+        qText.innerText = `${qIndex + 1}. ${q.question}`;
+        card.appendChild(qText);
+
+        const optionsList = document.createElement('ul');
+        optionsList.className = 'options-list';
+
+        q.options.forEach((opt, oIndex) => {
+            const li = document.createElement('li');
+            li.className = 'option-item';
+            li.id = `opt-item-${qIndex}-${oIndex}`;
+
+            const label = document.createElement('label');
+            label.className = 'option-label';
+
+            const radio = document.createElement('input');
+            radio.type = 'radio';
+            radio.name = `question-${qIndex}`;
+            radio.value = oIndex;
+
+            label.appendChild(radio);
+            label.appendChild(document.createTextNode(opt.text));
+            li.appendChild(label);
+            optionsList.appendChild(li);
+        });
+
+        card.appendChild(optionsList);
+
+        // Hint handling
+        if(q.hint) {
+            const hintBtn = document.createElement('button');
+            hintBtn.type = 'button';
+            hintBtn.className = 'hint-btn';
+            hintBtn.innerText = 'Need a hint?';
+            hintBtn.onclick = () => {
+                const hText = document.getElementById(`hint-${qIndex}`);
+                hText.style.display = hText.style.display === 'block' ? 'none' : 'block';
+            };
+            card.appendChild(hintBtn);
+
+            const hintText = document.createElement('div');
+            hintText.className = 'hint-text';
+            hintText.id = `hint-${qIndex}`;
+            hintText.innerText = q.hint;
+            card.appendChild(hintText);
+        }
+
+        // Feedback section
+        const fb = document.createElement('div');
+        fb.className = 'feedback';
+        fb.id = `fb-${qIndex}`;
+        card.appendChild(fb);
+
+        container.appendChild(card);
+    });
+
+    function gradeQuiz() {
+        let score = 0;
+        let answeredCount = 0;
+
+        quizData.forEach((q, qIndex) => {
+            const selectedRadio = document.querySelector(`input[name="question-${qIndex}"]:checked`);
+            const fbBox = document.getElementById(`fb-${qIndex}`);
+            
+            // Clear prior styling states
+            q.options.forEach((_, oIndex) => {
+                document.getElementById(`opt-item-${qIndex}-${oIndex}`).classList.remove('selected-correct', 'selected-incorrect');
+            });
+
+            if (selectedRadio) {
+                answeredCount++;
+                const selectedValue = parseInt(selectedRadio.value);
+                const isCorrect = q.options[selectedValue].isCorrect;
+
+                if (isCorrect) {
+                    score++;
+                    document.getElementById(`opt-item-${qIndex}-${selectedValue}`).classList.add('selected-correct');
+                    fbBox.className = 'feedback correct';
+                    fbBox.innerText = `Correct! ${q.options[selectedValue].rationale}`;
+                } else {
+                    document.getElementById(`opt-item-${qIndex}-${selectedValue}`).classList.add('selected-incorrect');
+                    fbBox.className = 'feedback incorrect';
+                    
+                    // Highlight true answer silently in design
+                    const correctIdx = q.options.findIndex(o => o.isCorrect);
+                    document.getElementById(`opt-item-${qIndex}-${correctIdx}`).classList.add('selected-correct');
+                    
+                    fbBox.innerText = `Incorrect. You chose this option because: ${q.options[selectedValue].rationale} \n\nCorrect Answer Logic: ${q.options[correctIdx].rationale}`;
+                }
+            } else {
+                fbBox.className = 'feedback incorrect';
+                fbBox.innerText = "Unanswered! You skipped this question.";
+                const correctIdx = q.options.findIndex(o => o.isCorrect);
+                document.getElementById(`opt-item-${qIndex}-${correctIdx}`).classList.add('selected-correct');
+            }
+        });
+
+        // Compute layout window scoring totals
+        const finalPercent = Math.round((score / quizData.length) * 100);
+        document.getElementById('score-text').innerText = `${score} / ${quizData.length}`;
+        document.getElementById('percentage-text').innerText = `${finalPercent}%`;
+
+        let summary = "";
+        if(finalPercent >= 90) summary = "Excellent job! You have thoroughly mastered Chapter 17 evolution mechanics.";
+        else if(finalPercent >= 75) summary = "Solid work! Review the specific logic items missed below to secure an A.";
+        else summary = "Good try. Look through the correct explanations marked below and cross-reference your uploaded note sheets.";
+
+        document.getElementById('feedback-summary').innerText = summary;
+        
+        const resultsCard = document.getElementById('results-card');
+        resultsCard.style.display = 'block';
+        resultsCard.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
